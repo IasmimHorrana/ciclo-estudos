@@ -3,7 +3,6 @@ import { ChevronDown, ChevronRight, Clock, GripVertical, Pencil, Plus, Trash2 } 
 import { Menu } from '@/componentes/Menu'
 import { SeloAcerto } from '@/componentes/nivel'
 import { avisar, confirmar, pedirTexto } from '@/componentes/dialogos-api'
-import { Selecao } from '@/componentes/ui/entrada'
 import { Sigla } from '@/componentes/visual'
 import { db } from '@/dados/db'
 import { enviarAoCiclo, incluirAssuntos, moverAssunto, mudarComSubtopicos, mudarMateriaEdital, tirarMateriaDoEdital } from '@/dados/edital'
@@ -25,6 +24,23 @@ async function soltarArrastado() {
     const alvo = queda.alvoId
     useEditalUi.setState((s) => ({ topicosRecolhidos: s.topicosRecolhidos.filter((t) => t !== alvo) }))
   }
+}
+
+/** Peso da matéria (1 a 5) em bolinhas: clique, ou setas do teclado. */
+function PesoEmBolinhas({ id, nome, peso }: { id: string; nome: string; peso: number }) {
+  return (
+    <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground" role="radiogroup" aria-label={`Peso de ${nome}`} title={`Peso da matéria na prova: ${peso} de 5 (clique para mudar)`}>
+      peso
+      <span className="flex">
+        {[1, 2, 3, 4, 5].map((p) => (
+          <label key={p} className="group/bola relative flex h-6 w-4 cursor-pointer items-center justify-center rounded has-focus-visible:outline-2 has-focus-visible:outline-primary">
+            <input type="radio" className="sr-only" name={`peso-${id}`} aria-label={`Peso ${p}`} checked={peso === p} onChange={() => void mudarMateriaEdital(db, id, { peso: p })} />
+            <i className={cn('size-2.5 rounded-full transition-colors', p <= peso ? 'bg-primary' : 'bg-muted-foreground/30 group-hover/bola:bg-primary/50')} />
+          </label>
+        ))}
+      </span>
+    </span>
+  )
 }
 
 export function CartaoMateria({ b, maxPrioridade, recolhida, podeSoltar }: {
@@ -74,7 +90,7 @@ export function CartaoMateria({ b, maxPrioridade, recolhida, podeSoltar }: {
   return (
     <section className={cn('rounded-2xl border bg-card', !recolhida && 'border-primary/20 shadow-[0_6px_20px_color-mix(in_oklab,var(--primary)_7%,transparent)]')}>
       <header
-        className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 rounded-t-2xl py-2.5 pr-2 pl-3', quedaNoFim && 'bg-primary/15')}
+        className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 rounded-t-2xl py-0.5 pr-2 pl-3', quedaNoFim && 'bg-primary/15')}
         onDragOver={(e) => {
           if (!arrasto || !daqui || !podeSoltar(arrasto.id, null, 'dentro')) return
           e.preventDefault()
@@ -91,20 +107,15 @@ export function CartaoMateria({ b, maxPrioridade, recolhida, podeSoltar }: {
           <Sigla materia={b.materia.nome} cor={cor} />
           <span className="truncate">{b.materia.nome}</span>
         </button>
-        <label className="flex items-center gap-1 text-xs text-muted-foreground" title="Peso da matéria na prova (1 a 5)">
-          peso
-          <Selecao className="w-12 px-1 py-0.5 text-xs" value={b.materia.peso} onChange={(e) => void mudarMateriaEdital(db, b.materia.id, { peso: Number(e.target.value) })}>
-            {[1, 2, 3, 4, 5].map((p) => <option key={p}>{p}</option>)}
-          </Selecao>
-        </label>
         <span className="ml-auto flex items-center gap-2">
           {mat && <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[0.68rem] font-semibold text-ok" title="Já está na montagem do ciclo">no ciclo · {mat.rep}</span>}
           <SeloAcerto feitas={feitas} acertos={b.totais.certas} />
+          <PesoEmBolinhas id={b.materia.id} nome={b.materia.nome} peso={b.materia.peso} />
           <span className="flex w-44 items-center gap-2" title={b.resumo.horasIdeais > 0 ? `${fmtH(b.resumo.horasFeitas)} de ${fmtH(b.resumo.horasIdeais)} ideais` : undefined}>
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`Progresso de ${b.materia.nome}`} aria-valuenow={b.resumo.pctEstudados} aria-valuemin={0} aria-valuemax={100}>
               <i className="block h-full rounded-full bg-[image:var(--degrade)]" style={{ width: `${b.resumo.pctEstudados}%` }} />
             </span>
-            <span className="font-mono text-[0.7rem] text-muted-foreground tabular-nums">{b.resumo.estudados}/{b.resumo.assuntos}</span>
+            <span className="min-w-10 text-right font-mono text-[0.7rem] text-muted-foreground tabular-nums">{b.resumo.estudados}/{b.resumo.assuntos}</span>
           </span>
           <Menu
             rotulo={`Ações de ${b.materia.nome}`}
