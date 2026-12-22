@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   agendar, agruparPassosParaEstudo, alternarPasso, materiasParaEstudo, passoAutomatico, aplicarSnapshot, atribuirCores, calcularDistribuicao, configPadrao, construirSemana, corDe, diasDisponiveis, fmtH,
-  cartoesDaMateria, gerarCicloEspacado, ordemDoCiclo, limparMarcacoes, moverPasso, moverPassos, normalizarConfig, passosDe, previaAgenda, previaPassos, PALETA, reagendarPendentes, resumoSemana,
+  cartoesDaMateria, gerarCicloEspacado, ordemDoCiclo, limparMarcacoes, moverPasso, moverPassos, normalizarConfig, passosDe, previaAgenda, previaPassos, PALETA, reagendarPendentes, resumoSemana, separarCoresRepetidas,
   rotuloDoPasso, semanaAlvo, snapshotConfig, validarGerar, todasMaterias, type MateriaCfg,
 } from '@/dominio/ciclo'
 import type { ConfigCiclo } from '@/dados/esquemas'
@@ -169,6 +169,22 @@ describe('cores', () => {
     const c = atribuirCores({ A: 3 }, ['A', 'B', 'C'])
     expect(c.A).toBe(3)
     expect(new Set(Object.values(c)).size).toBe(3)
+  })
+  it('com a paleta esgotada, usa a cor menos usada em vez de repetir sempre a primeira', () => {
+    const nomes = Array.from({ length: PALETA.length + 5 }, (_, i) => `M${i}`)
+    const c = atribuirCores({}, nomes)
+    expect(new Set(nomes.slice(PALETA.length).map((n) => c[n])).size).toBe(5)
+  })
+  it('separa as cores repetidas entre as matérias em uso, sem mexer nas outras', () => {
+    const cores = { A: 0, B: 0, C: 20, D: 1, Antiga: 2 }
+    const c = separarCoresRepetidas(cores, ['A', 'B', 'C', 'D'])
+    expect(c).toEqual({ A: 0, B: 2, C: 3, D: 1, Antiga: 2 })
+    expect(separarCoresRepetidas(c, ['A', 'B', 'C', 'D'])).toBe(c)
+  })
+  it('sem cor livre, deixa como está', () => {
+    const nomes = Array.from({ length: PALETA.length + 1 }, (_, i) => `M${i}`)
+    const cores = Object.fromEntries(nomes.map((n, i) => [n, i % PALETA.length]))
+    expect(separarCoresRepetidas(cores, nomes)).toBe(cores)
   })
   it('corDe usa a guardada, ou uma estável pelo nome', () => {
     expect(corDe({ A: 2 }, 'A')).toBe(PALETA[2])

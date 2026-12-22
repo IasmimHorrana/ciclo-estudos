@@ -8,7 +8,7 @@ import { Entrada, Selecao } from '@/componentes/ui/entrada'
 import { Topo } from '@/componentes/visual'
 import { db } from '@/dados/db'
 import { adicionarMateriaEdital, carregarEdital, enviarAoCiclo, tirarEditalInteiro } from '@/dados/edital'
-import { mudarPreferencias } from '@/dados/ciclo'
+import { corrigirCoresRepetidas, mudarPreferencias } from '@/dados/ciclo'
 import { useCiclo, useHojeISO } from '@/dados/useCiclo'
 import { todasMaterias } from '@/dominio/ciclo'
 import { alertasDeReforco } from '@/dominio/alertas'
@@ -42,6 +42,12 @@ export function Edital() {
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   }, [aberto, definir])
+
+  // matérias com a mesma cor (do ciclo e do edital) ganham cores diferentes
+  const emUso = ciclo && dados ? JSON.stringify([...ciclo.config.mats.map((m) => m.nome), ...materiasDoEdital(dados.materias, dados.assuntos).map((m) => m.nome)]) : null
+  useEffect(() => {
+    if (emUso) void corrigirCoresRepetidas(db, JSON.parse(emUso) as string[])
+  }, [emUso])
 
   if (!ciclo || !dados) return <p className="text-sm text-muted-foreground">Carregando…</p>
 

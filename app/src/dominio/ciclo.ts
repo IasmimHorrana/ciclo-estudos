@@ -311,15 +311,44 @@ export function corDe(cores: Record<string, number>, nome: string): string {
   return PALETA[h % PALETA.length] as string
 }
 
-/** Guarda uma cor para cada matéria que ainda não tem, evitando repetir enquanto houver cor livre. */
+/** A cor menos usada em `usos` (a primeira da paleta, no empate). */
+const menosUsada = (usos: readonly number[]): number => usos.indexOf(Math.min(...usos))
+
+const contarCores = (indices: readonly number[]): number[] => {
+  const usos = PALETA.map(() => 0)
+  for (const i of indices) usos[i % PALETA.length] = (usos[i % PALETA.length] ?? 0) + 1
+  return usos
+}
+
+/** Guarda uma cor para cada matéria que ainda não tem: uma livre ou, se todas já saíram, a menos usada. */
 export function atribuirCores(cores: Record<string, number>, nomes: string[]): Record<string, number> {
   const novo = { ...cores }
   for (const nome of nomes) {
     if (novo[nome] !== undefined) continue
-    const usados = new Set(Object.values(novo).map((v) => v % PALETA.length))
-    let i = 0
-    while (usados.has(i) && usados.size < PALETA.length) i++
-    novo[nome] = i % PALETA.length
+    novo[nome] = menosUsada(contarCores(Object.values(novo)))
+  }
+  return novo
+}
+
+/**
+ * Desfaz cores repetidas entre as matérias em uso (`nomes`): a primeira fica com a cor dela e as outras passam para uma
+ * cor que nenhuma matéria em uso tem. Devolve o mesmo objeto se não há o que mudar (sem repetição ou sem cor livre).
+ */
+export function separarCoresRepetidas(cores: Record<string, number>, nomes: readonly string[]): Record<string, number> {
+  const emUso = [...new Set(nomes)].filter((n) => cores[n] !== undefined)
+  const usos = contarCores(emUso.map((n) => cores[n] as number))
+  const vistas = new Set<number>()
+  let novo = cores
+  for (const nome of emUso) {
+    const cor = (cores[nome] as number) % PALETA.length
+    if (!vistas.has(cor)) {
+      vistas.add(cor)
+      continue
+    }
+    const livre = usos.indexOf(0)
+    if (livre < 0) break
+    novo = { ...novo, [nome]: livre }
+    usos[livre] = 1
   }
   return novo
 }

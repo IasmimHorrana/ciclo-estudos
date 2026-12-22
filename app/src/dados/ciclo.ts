@@ -4,7 +4,7 @@ import { novoIdFc } from '@/dados/ids'
 import { hoje } from '@/dominio/datas'
 import { distribuirAssuntos } from '@/dominio/edital'
 import {
-  alterarPasso, alternarPasso, moverPasso, moverPassos, aplicarSnapshot, atribuirCores, configPadrao, construirSemana, limparMarcacoes, normalizarConfig, reagendarPendentes,
+  alterarPasso, alternarPasso, moverPasso, moverPassos, aplicarSnapshot, atribuirCores, configPadrao, construirSemana, limparMarcacoes, normalizarConfig, reagendarPendentes, separarCoresRepetidas,
   resumoSemana, round2, snapshotConfig, temProgresso, validarGerar, type Passo,
 } from '@/dominio/ciclo'
 
@@ -122,6 +122,15 @@ export async function garantirCores(db: BancoCiclo, nomes: string[], agora = Dat
     const atual = ((await db.valores.get('cores'))?.valor as Record<string, number> | undefined) ?? {}
     if (nomes.every((n) => atual[n] !== undefined)) return
     await gravar(db, 'cores', atribuirCores(atual, nomes), agora)
+  })
+}
+
+/** Dá cores diferentes às matérias em uso que ficaram com a mesma (antes, da 21ª cor em diante todas saíam azuis). Só grava se mudar. */
+export async function corrigirCoresRepetidas(db: BancoCiclo, nomes: string[], agora = Date.now()): Promise<void> {
+  await db.transaction('rw', db.valores, async () => {
+    const atual = ((await db.valores.get('cores'))?.valor as Record<string, number> | undefined) ?? {}
+    const novo = separarCoresRepetidas(atual, nomes)
+    if (novo !== atual) await gravar(db, 'cores', novo, agora)
   })
 }
 
