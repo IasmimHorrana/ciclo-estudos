@@ -22,6 +22,7 @@ interface EditalUi {
   queda: { alvoId: string | null; pos: PosicaoSoltar } | null
   definir: (p: Partial<Pick<EditalUi, 'ordem' | 'ocultarEstudados' | 'filtroMateria' | 'busca' | 'assuntoAberto' | 'soRevisar' | 'arrasto' | 'queda'>>) => void
   alternarRecolhida: (id: string) => void
+  definirRecolhidas: (ids: string[]) => void
   alternarTopico: (id: string) => void
   definirTopicosRecolhidos: (ids: string[]) => void
 }
@@ -41,6 +42,7 @@ export const useEditalUi = create<EditalUi>()(
       queda: null,
       definir: (p) => set(p),
       alternarRecolhida: (id) => set((s) => ({ recolhidas: s.recolhidas.includes(id) ? s.recolhidas.filter((x) => x !== id) : [...s.recolhidas, id] })),
+      definirRecolhidas: (ids) => set({ recolhidas: ids }),
       alternarTopico: (id) => set((s) => ({ topicosRecolhidos: s.topicosRecolhidos.includes(id) ? s.topicosRecolhidos.filter((x) => x !== id) : [...s.topicosRecolhidos, id] })),
       definirTopicosRecolhidos: (ids) => set({ topicosRecolhidos: ids }),
     }),

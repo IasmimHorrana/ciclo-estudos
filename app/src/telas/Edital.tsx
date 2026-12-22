@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
-import { ArrowRight, CalendarClock, FileText, ListCollapse, Plus, Search, Trash2, X } from 'lucide-react'
+import { ArrowRight, CalendarClock, ChevronsDownUp, ChevronsUpDown, FileText, ListCollapse, Plus, Search, Trash2, X } from 'lucide-react'
 import { Menu } from '@/componentes/Menu'
 import { avisar, confirmar, pedirTexto } from '@/componentes/dialogos-api'
 import { Button } from '@/componentes/ui/button'
@@ -8,7 +8,7 @@ import { Entrada, Selecao } from '@/componentes/ui/entrada'
 import { Topo } from '@/componentes/visual'
 import { db } from '@/dados/db'
 import { adicionarMateriaEdital, carregarEdital, enviarAoCiclo, tirarEditalInteiro } from '@/dados/edital'
-import { mudarPreferencias } from '@/dados/ciclo'
+import { corrigirCoresRepetidas, mudarPreferencias } from '@/dados/ciclo'
 import { useCiclo, useHojeISO } from '@/dados/useCiclo'
 import { todasMaterias } from '@/dominio/ciclo'
 import { alertasDeReforco } from '@/dominio/alertas'
@@ -43,6 +43,12 @@ export function Edital() {
     return () => document.removeEventListener('keydown', esc)
   }, [aberto, definir])
 
+  // matérias com a mesma cor (do ciclo e do edital) ganham cores diferentes
+  const emUso = ciclo && dados ? JSON.stringify([...ciclo.config.mats.map((m) => m.nome), ...materiasDoEdital(dados.materias, dados.assuntos).map((m) => m.nome)]) : null
+  useEffect(() => {
+    if (emUso) void corrigirCoresRepetidas(db, JSON.parse(emUso) as string[])
+  }, [emUso])
+
   if (!ciclo || !dados) return <p className="text-sm text-muted-foreground">Carregando…</p>
 
   const materias = materiasDoEdital(dados.materias, dados.assuntos)
@@ -58,6 +64,7 @@ export function Edital() {
   const idsDoEdital = new Set(dados.assuntos.filter((a) => a.noEdital).map((a) => a.id))
   const topicos = [...new Set(dados.assuntos.filter((a) => a.noEdital && a.paiId && idsDoEdital.has(a.paiId)).map((a) => a.paiId as string))]
   const tudoRecolhido = topicos.length > 0 && topicos.every((id) => ui.topicosRecolhidos.includes(id))
+  const materiasRecolhidas = materias.every((m) => ui.recolhidas.includes(m.id))
   const conhecidas = [...new Set([...todasMaterias(ciclo.config), ...dados.materias.map((m) => m.nome), ...dados.assuntos.map((a) => a.materia)])]
   const fechar = () => ui.definir({ assuntoAberto: null })
   const todasAsLinhas = completo.blocos.flatMap((b) => b.linhas.map((l) => ({ linha: l, b })))
@@ -192,6 +199,16 @@ export function Edital() {
           Revisões de hoje
           <span className={cn('rounded-full px-1.5 text-xs tabular-nums', paraRevisar > 0 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>{paraRevisar}</span>
         </label>
+        <Button
+          size="icon"
+          variant="outline"
+          disabled={ui.busca.trim() !== ''}
+          title={materiasRecolhidas ? 'Abrir todas as matérias' : 'Recolher todas as matérias'}
+          aria-label={materiasRecolhidas ? 'Abrir todas as matérias' : 'Recolher todas as matérias'}
+          onClick={() => ui.definirRecolhidas(materiasRecolhidas ? [] : materias.map((m) => m.id))}
+        >
+          {materiasRecolhidas ? <ChevronsUpDown className="size-4" /> : <ChevronsDownUp className="size-4" />}
+        </Button>
         <Menu
           rotulo="Mais ações do edital"
           itens={[
@@ -211,7 +228,7 @@ export function Edital() {
       </p>
 
       <div className="flex min-h-0 flex-1 gap-3">
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto pr-1">
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-auto pr-1">
           {blocos.map((b) => (
             <CartaoMateria key={b.materia.id} b={b} maxPrioridade={maxPrioridade} recolhida={ui.recolhidas.includes(b.materia.id) && !ui.busca.trim()} podeSoltar={podeSoltar} />
           ))}
