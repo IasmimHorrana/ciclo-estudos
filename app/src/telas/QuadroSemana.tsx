@@ -7,19 +7,20 @@ import { editarPasso, marcarPasso, moverPassosNaSemana, type Ciclo } from '@/dad
 import { db } from '@/dados/db'
 import { resumoDaMateria } from '@/dados/notas'
 import { useCiclo } from '@/dados/useCiclo'
-import { cartoesDaMateria, corDe, fmtH, soma, type CartaoDaMateria } from '@/dominio/ciclo'
+import { cartoesDaMateria, fmtH, soma, type CartaoDaMateria } from '@/dominio/ciclo'
 import { addDias, fmtData, NOMES_DIA, NOMES_DIA_LONGO } from '@/dominio/datas'
 import { abrirDialogo } from '@/estado/dialogo'
 import { abrirNota } from '@/lib/abrirNota'
 import { telaDeToque } from '@/lib/toque'
 import { cn } from '@/lib/utils'
+import { corDaMateria } from '@/lib/cores'
 
 type SemanaAtual = NonNullable<Ciclo['semana']>
 
 const mudo = 'text-xs text-muted-foreground'
 
 /** Cor de fundo do cartão: a cor da matéria bem diluída, para funcionar no tema claro e no escuro. */
-const fundoDe = (cor: string) => `color-mix(in srgb, ${cor} 38%, var(--card))`
+const fundoDe = (cor: string) => `color-mix(in srgb, ${cor} var(--materia-fundo), var(--card))`
 
 /** Edição de um cartão (os passos de uma matéria num dia). Lê os passos ao vivo, então reflete as mudanças na hora. */
 function EditarCartao({ ids, fechar }: { ids: number[]; fechar: () => void }) {
@@ -109,7 +110,7 @@ interface Arrasto {
 }
 
 function CartaoMateria({ c, cores, arrasto }: { c: CartaoDaMateria; cores: Record<string, number>; arrasto: Arrasto }) {
-  const cor = corDe(cores, c.materia)
+  const cor = corDaMateria(cores, c.materia)
   const notas = c.passos.map((p) => p.nota).filter(Boolean).join(' · ')
   return (
     <div

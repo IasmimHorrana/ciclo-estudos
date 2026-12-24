@@ -11,7 +11,7 @@ import { salvarPomo } from '@/dados/ciclo'
 import { db } from '@/dados/db'
 import { carregarEstudo } from '@/dados/desempenho'
 import { useCiclo, useHojeISO } from '@/dados/useCiclo'
-import { corDe, fmtH, horasFeitasDe, metaEf } from '@/dominio/ciclo'
+import { fmtH, horasFeitasDe, metaEf } from '@/dominio/ciclo'
 import { fmtHHMMSS } from '@/dominio/cronometro'
 import { diaDe, resumoLivre } from '@/dominio/livre'
 import { NOMES_FASE, duracaoSeg, fmtMMSS, type ConfigPomodoro, type Fase } from '@/dominio/pomodoro'
@@ -19,6 +19,7 @@ import { useCronometro } from '@/estado/cronometro'
 import { usePomodoro } from '@/estado/pomodoro'
 import { useUi, type Relogio } from '@/estado/ui'
 import { cn } from '@/lib/utils'
+import { corDaMateria } from '@/lib/cores'
 
 const OPCOES: { id: Relogio; rotulo: string; dica: string }[] = [
   { id: 'pomodoro', rotulo: 'Pomodoro', dica: 'Blocos de foco e pausa' },
@@ -185,7 +186,7 @@ export function BarraRelogio() {
       )}
     >
       <button className="flex min-w-0 items-center gap-2.5 rounded-lg text-left hover:opacity-80" onClick={trocarAlvo} title="Clique para trocar o que está estudando">
-        {materia ? <Sigla materia={materia} cor={corDe(cores, materia)} /> : <span className="grid h-6 min-w-10 place-items-center rounded-md bg-muted text-muted-foreground"><Clock className="size-3.5" /></span>}
+        {materia ? <Sigla materia={materia} cor={corDaMateria(cores, materia)} /> : <span className="grid h-6 min-w-10 place-items-center rounded-md bg-muted text-muted-foreground"><Clock className="size-3.5" /></span>}
         <span className="min-w-0 max-[640px]:hidden">
           <span className="block text-[0.6rem] font-bold tracking-[0.08em] text-muted-foreground uppercase">{rotulo}</span>
           <span className="block truncate text-[0.84rem] leading-tight font-semibold">{texto}</span>

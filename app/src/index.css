@@ -42,6 +42,15 @@
   --destaque-texto: var(--primary-foreground);
   /* fundo dos campos de texto e listas de escolha */
   --campo: var(--background);
+  /* luz atrás do cartão de estudo e a sombra dele */
+  --halo: var(--accent);
+  --halo-sombra: color-mix(in oklab, var(--primary) 14%, transparent);
+  /* fim do degradê do anel do Edital */
+  --anel-fim: color-mix(in oklab, var(--primary) 55%, #b04cf5);
+  /* cor das matérias: quanto fica da cor original, com o que ela se mistura e a força no fundo dos cartões */
+  --materia-puro: 100%;
+  --materia-mistura: #ffffff;
+  --materia-fundo: 38%;
 }
 
 .dark {
@@ -180,39 +189,61 @@
 }
 
 :root.dark[data-paleta='indigo'] {
-  --background: #0e0d16;
-  --foreground: #ecebf5;
-  --card: #17161f;
-  --card-foreground: #ecebf5;
-  --popover: #1f1d2b;
-  --popover-foreground: #ecebf5;
-  --primary: #8b84ff;
-  --primary-foreground: #110f33;
-  --secondary: #262347;
-  --secondary-foreground: #d4d1ff;
-  --muted: #211f2e;
-  --muted-foreground: #a19fbd;
-  --accent: #29264a;
-  --accent-foreground: #d4d1ff;
-  --destructive: #fb7185;
-  --border: #2c2a3d;
-  --input: #34324a;
-  --ring: #8b84ff;
-  --lateral: #121119;
-  --ok: #4ade80;
-  --ok-bg: #173324;
-  --aviso: #fbbf24;
-  --aviso-bg: #3a2f14;
-  --erro: #fb7185;
-  --erro-bg: #3d1f27;
-  --calor-1: #2e2a5e;
-  --calor-2: #4a43a0;
-  --calor-3: #6d65e6;
-  --calor-4: #a49eff;
-  --degrade: linear-gradient(120deg, #5b52f0 0%, #7c3aed 60%, #9d4cf5 100%);
-  --destaque-sombra: #000000;
-  --destaque-texto: #ffffff;
-  --campo: #1d1b29;
+  /* "Grafite": cinza azulado liso, com destaques pastel */
+  color-scheme: dark; /* barras de rolagem, listas e caixas de marcar escuras */
+  accent-color: #a9c7ee;
+  --background: #171a21;
+  --foreground: #e6e9ef;
+  --card: #20242d;
+  --card-foreground: #e6e9ef;
+  --popover: #272c36;
+  --popover-foreground: #e6e9ef;
+  --primary: #a9c7ee;
+  --primary-foreground: #15263b;
+  --secondary: #303d50;
+  --secondary-foreground: #d3e2f7;
+  --muted: #2a2f3a;
+  --muted-foreground: #a3abba;
+  --accent: #303d50;
+  --accent-foreground: #d3e2f7;
+  --destructive: #eba9ab;
+  --border: #333945;
+  --input: #3d4452;
+  --ring: #a9c7ee;
+  --lateral: #171a21;
+  --ok: #a6d6b4;
+  --ok-bg: #2b3b34;
+  --aviso: #ecd09c;
+  --aviso-bg: #3d372b;
+  --erro: #eba9ab;
+  --erro-bg: #402e34;
+  --calor-1: #303d50;
+  --calor-2: #4d6480;
+  --calor-3: #7894b8;
+  --calor-4: #a9c7ee;
+  --degrade: linear-gradient(120deg, #a9c7ee, #bcc3f0);
+  --destaque-sombra: #0000002e;
+  --destaque-texto: #17243a;
+  --campo: #1b1f27;
+  --anel-fim: #bcc3f0;
+  --halo: transparent;
+  --halo-sombra: #0000004d;
+  /* cores das matérias suavizadas (ver src/lib/cores.ts) */
+  --materia-puro: 66%;
+  --materia-mistura: #e8ecf2;
+  --materia-fundo: 20%;
+  /* cores do Tailwind usadas nas estatísticas dos flashcards */
+  --color-red-500: #eba9ab;
+  --color-amber-500: #ecd09c;
+  --color-green-600: #a6d6b4;
+  --color-blue-500: #c8b6f0;
+  /* marca-texto dos resumos */
+  --m-amarelo: rgb(236 208 156 / 0.32);
+  --m-laranja: rgb(240 184 148 / 0.32);
+  --m-verde: rgb(166 214 180 / 0.3);
+  --m-rosa: rgb(238 176 204 / 0.32);
+  --m-roxo: rgb(200 182 240 / 0.34);
+  --m-azul: rgb(169 199 238 / 0.32);
 }
 
 @theme inline {

@@ -12,7 +12,7 @@ import { excluirSemanaFechada, repetirSemanaFechada, type Ciclo } from '@/dados/
 import { adicionarAssuntos, carregarEstudo, excluirAssunto, excluirRegistroQuestoes, excluirSessao, renomearAssunto, type Estudo } from '@/dados/desempenho'
 import { db } from '@/dados/db'
 import { useCiclo, useHojeISO } from '@/dados/useCiclo'
-import { corDe, fmtH, todasMaterias } from '@/dominio/ciclo'
+import { fmtH, todasMaterias } from '@/dominio/ciclo'
 import { fmtData } from '@/dominio/datas'
 import { calcularDesempenho, MIN_QUESTOES, nivelDe, pctDe, resumoDasSemanas, type Periodo } from '@/dominio/desempenho'
 import { Etiqueta } from '@/componentes/nivel'
@@ -23,6 +23,7 @@ import { useUi } from '@/estado/ui'
 import { ResumoDaSemana } from '@/telas/Semana'
 import { colorir } from '@/lib/colunas'
 import { cn } from '@/lib/utils'
+import { corDaMateria } from '@/lib/cores'
 
 const card = caixa
 /** quadros da coluna de gráficos: menos respiro para caber mais coisa sem rolar */
@@ -66,7 +67,7 @@ function VisaoEstudo({ ciclo, estudo, periodo }: { ciclo: Ciclo; estudo: Estudo;
     soEstudadas: !verTodas,
   })
   const fx = ciclo.preferencias.faixas
-  const cor = (m: string) => corDe(ciclo.cores, m)
+  const cor = (m: string) => corDaMateria(ciclo.cores, m)
   const nomeAssunto = (id: string | null) => estudo.assuntos.find((a) => a.id === id)?.nome
   const todas = [...new Set([...todasMaterias(ciclo.config), ...d.mats])]
 
