@@ -27,8 +27,9 @@ export function FormularioQuestoes({ inicial, fechar }: { inicial: Preenchimento
   const [erro, setErro] = useState('')
   if (!dados) return null
 
-  const mats = [...new Set([...todasMaterias(dados.ciclo.config), ...dados.estudo.assuntos.map((a) => a.materia)])]
   const hojeDoCiclo = dados.ciclo.semana?.passos.find((p) => p.dia === h)
+  // só as matérias cadastradas; a de um assunto aberto no Edital ou a do passo de hoje entram porque já vêm escolhidas
+  const mats = [...new Set([...todasMaterias(dados.ciclo.config), ...[inicial.materia, hojeDoCiclo?.materia].filter((m): m is string => !!m)])]
   const mat = materia || hojeDoCiclo?.materia || mats[0] || ''
   const assuntos = dados.estudo.assuntos.filter((a) => a.materia === mat)
 

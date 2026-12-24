@@ -106,7 +106,8 @@ function MontarTela({ ciclo, hojeISO }: { ciclo: Ciclo; hojeISO: string }) {
         if (!ex) custom.push(n)
         if (!mats.some((m) => m.nome === nome)) mats.push({ nome, rep: 1, peso: 3 })
       }
-      return { ...x, custom, mats }
+      // digitar de novo uma matéria tirada da lista a traz de volta
+      return { ...x, custom, mats, ocultas: x.ocultas.filter((o) => !nomes.some((n) => n.toLowerCase() === o.toLowerCase())) }
     })
     await garantirCores(db, nomes)
   }
@@ -404,14 +405,16 @@ function GerenciarMaterias({ fechar }: { fechar: () => void }) {
       {c.ocultas.length > 0 && (
         <>
           <h3 className="mt-3 mb-1 text-sm font-bold">Tiradas da lista</h3>
-          {c.ocultas.map((m) => (
-            <div key={m} className="flex items-center gap-2 border-b py-1 last:border-b-0">
-              <span className="flex-1 text-sm">{m}</span>
-              <Button size="sm" variant="outline" onClick={() => void mudarConfig(db, (x) => ({ ...x, ocultas: x.ocultas.filter((y) => y !== m) }))}>
-                Trazer de volta
-              </Button>
-            </div>
-          ))}
+          <div className="max-h-40 overflow-auto">
+            {c.ocultas.map((m) => (
+              <div key={m} className="flex items-center gap-2 border-b py-1 last:border-b-0">
+                <span className="flex-1 text-sm">{m}</span>
+                <Button size="sm" variant="outline" onClick={() => void mudarConfig(db, (x) => ({ ...x, ocultas: x.ocultas.filter((y) => y !== m) }))}>
+                  Trazer de volta
+                </Button>
+              </div>
+            ))}
+          </div>
         </>
       )}
       <p className={cn(apoio, 'mt-3')}>Para incluir uma matéria nova, use "Digitar uma matéria nova…" no seletor.</p>

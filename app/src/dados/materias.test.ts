@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { carregarCiclo, gerarSemana, mudarConfig } from '@/dados/ciclo'
 import { BancoCiclo } from '@/dados/db'
+import { adicionarMateriaEdital } from '@/dados/edital'
 import { renomearMateria } from '@/dados/materias'
 
 const T0 = new Date(2026, 9, 9, 10, 0).getTime()
@@ -38,6 +39,14 @@ describe('renomearMateria', () => {
     const c = await carregarCiclo(db)
     expect(c.config.ocultas).toContain('Estatística')
     expect(c.config.custom).toContain('Estatística Aplicada')
+  })
+
+  it('matéria que é só do edital: muda de nome sem entrar na lista', async () => {
+    const db = await montado()
+    await adicionarMateriaEdital(db, 'DEVOPS', T0)
+    expect(await renomearMateria(db, 'DEVOPS', 'DevOps', T0)).toBe('ok')
+    expect((await carregarCiclo(db)).config.custom).not.toContain('DevOps')
+    expect((await db.materiasEdital.toArray()).map((m) => m.nome)).toEqual(['DevOps'])
   })
 
   it('recusa nome de outra matéria e nome vazio', async () => {

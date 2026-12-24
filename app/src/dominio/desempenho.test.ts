@@ -76,7 +76,9 @@ describe('calcularDesempenho', () => {
     const redes = info.assuntos.find((a) => a.nome === 'Redes')!
     expect(redes).toMatchObject({ feitas: 10, acertos: 9, horas: 1, nivel: 'dom' })
     expect(info.assuntos.map((a) => a.nome)).toEqual(['Redes', '(sem assunto)', 'Segurança'])
-    const limpo = calcularDesempenho(base({ assuntos }))
+    // matéria só com assuntos (do edital): aparece se estiver cadastrada, senão não
+    expect(calcularDesempenho(base({ assuntos })).blocos).toEqual([])
+    const limpo = calcularDesempenho(base({ assuntos, config: { custom: ['Info'], ocultas: [] } }))
     expect(limpo.blocos[0]?.assuntos.map((a) => a.nome)).toEqual(['Redes', 'Segurança'])
   })
 

@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { lerArquivo } from '@/dados/converter'
 import { gerarSemana, carregarCiclo } from '@/dados/ciclo'
 import { BancoCiclo } from '@/dados/db'
-import { adicionarMateriaEdital, carregarEdital, criarAssunto, enviarAoCiclo, importarEdital, mudarAssunto, definirHorasDoTopico, mudarComSubtopicos, moverAssunto, agruparEmNovoTopico, responderRevisaoAssunto, tirarAssuntoDoEdital, tirarEditalInteiro, tirarMateriaDoEdital } from '@/dados/edital'
-import { mudarPreferencias } from '@/dados/ciclo'
+import { adicionarMateriaEdital, carregarEdital, criarAssunto, enviarAoCiclo, importarEdital, mudarAssunto, definirHorasDoTopico, mudarComSubtopicos, moverAssunto, agruparEmNovoTopico, responderRevisaoAssunto, tirarAssuntoDoEdital, tirarDaListaMateriasDoEdital, tirarEditalInteiro, tirarMateriaDoEdital } from '@/dados/edital'
+import { mudarConfig, mudarPreferencias } from '@/dados/ciclo'
 import { substituirDados } from '@/dados/repositorio'
 
 const AGORA = new Date(2026, 9, 7, 10).getTime() // quarta
@@ -31,12 +31,40 @@ describe('importarEdital', () => {
     expect(e.assuntos.map((a) => a.nome).sort()).toEqual(['Contratos', 'Obrigações', 'Posse'].sort())
   })
 
-  it('usa o nome que o app já conhece e deixa a matéria disponível nas listas', async () => {
+  it('usa o nome que o app já conhece e não cadastra matéria nenhuma na lista do app', async () => {
     const db = await novoBanco()
     await importarEdital(db, [{ materia: 'informatica', assuntos: i('Redes') }], ['Informática'], AGORA)
     expect((await carregarEdital(db)).materias[0]?.nome).toBe('Informática')
     await importarEdital(db, [{ materia: 'Matéria Nova', assuntos: [] }], [], AGORA + 1)
-    expect((await carregarCiclo(db)).config.custom).toContain('Matéria Nova')
+    expect((await carregarCiclo(db)).config.custom).toEqual([])
+    await adicionarMateriaEdital(db, 'Outra Nova', AGORA + 2)
+    expect((await carregarCiclo(db)).config.custom).toEqual([])
+  })
+
+  it('pôr no ciclo uma matéria do edital a cadastra (e a traz de volta se estava tirada)', async () => {
+    const db = await novoBanco()
+    await mudarConfig(db, (c) => ({ ...c, custom: ['Penal'], ocultas: ['Penal'] }), AGORA)
+    await enviarAoCiclo(db, { materia: 'Penal', pesoMateria: 3, horasQueFaltam: 1, assuntoIds: [] }, AGORA)
+    expect((await carregarCiclo(db)).config).toMatchObject({ custom: ['Penal'], ocultas: [] })
+  })
+})
+
+describe('tirarDaListaMateriasDoEdital', () => {
+  it('tira só as que vieram do edital e não têm uso, uma vez, sem mexer no edital', async () => {
+    const db = await novoBanco()
+    await importarEdital(db, [{ materia: 'DevOps', assuntos: i('CI') }, { materia: 'Redes', assuntos: [] }, { materia: 'Banco de Dados', assuntos: [] }], [], AGORA)
+    await mudarConfig(db, (c) => ({ ...c, custom: ['Inglês', 'DevOps', 'Redes', 'Banco de Dados'], mats: [{ nome: 'Redes', rep: 1, peso: 3 }] }), AGORA)
+    await db.questoes.put({ id: 'q1', data: '2026-10-07', materia: 'Banco de Dados', assuntoId: null, feitas: 5, acertos: 3, atualizadoEm: 1, excluidoEm: null, sujo: 1 })
+
+    expect(await tirarDaListaMateriasDoEdital(db)).toEqual(['DevOps'])
+    expect((await carregarCiclo(db)).config).toMatchObject({ custom: ['Inglês', 'DevOps', 'Redes', 'Banco de Dados'], ocultas: ['DevOps'] })
+    expect(await db.valores.get('config')).toMatchObject({ atualizadoEm: AGORA + 1, sujo: 1 })
+    expect((await carregarEdital(db)).materias).toHaveLength(3)
+
+    // trazida de volta por ela: não é tirada de novo
+    await mudarConfig(db, (c) => ({ ...c, ocultas: [] }), AGORA + 5)
+    expect(await tirarDaListaMateriasDoEdital(db)).toEqual([])
+    expect((await carregarCiclo(db)).config.ocultas).toEqual([])
   })
 })
 
