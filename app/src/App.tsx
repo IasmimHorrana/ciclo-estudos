@@ -18,6 +18,8 @@ import { iniciarPersistenciaPomodoro } from '@/componentes/restaurar-pomodoro-ap
 import { useCiclo } from '@/dados/useCiclo'
 import { carregarPasta, iniciarBackupAutomatico } from '@/dados/pasta'
 import { iniciarConta } from '@/dados/conta'
+import { db } from '@/dados/db'
+import { tirarDaListaMateriasDoEdital } from '@/dados/edital'
 import { iniciarSincroniaAutomatica } from '@/dados/sincronia-auto'
 import { fmtHHMMSS } from '@/dominio/cronometro'
 import { FAIXAS_PADRAO } from '@/dominio/desempenho'
@@ -101,6 +103,11 @@ export default function App() {
   useEffect(() => {
     void carregarPasta()
     return iniciarBackupAutomatico()
+  }, [])
+
+  // tira da lista, uma vez, as matérias que o edital tinha cadastrado sozinho
+  useEffect(() => {
+    void tirarDaListaMateriasDoEdital(db)
   }, [])
 
   // conta na nuvem: lê a sessão guardada (o app funciona igual sem conta)

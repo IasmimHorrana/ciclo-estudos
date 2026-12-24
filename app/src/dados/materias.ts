@@ -29,9 +29,11 @@ export async function renomearMateria(db: BancoCiclo, antigo: string, novo: stri
       const doPadrao = (MATERIAS_PADRAO as readonly string[]).includes(antigo)
       const custom = config.custom.filter((m) => m !== antigo)
       const ocultas = config.ocultas.map((m) => (m === antigo ? nome : m))
+      // só entra na lista quem já estava nela: renomear uma matéria que é só do edital não a cadastra
+      const naLista = doPadrao || config.custom.includes(antigo) || config.mats.some((m) => m.nome === antigo)
       // uma matéria padrão não some da lista: fica tirada e o nome novo entra como própria
       if (doPadrao) ocultas.push(antigo)
-      if (!(MATERIAS_PADRAO as readonly string[]).includes(nome) && !ocultas.includes(nome)) custom.push(nome)
+      if (naLista && !(MATERIAS_PADRAO as readonly string[]).includes(nome)) custom.push(nome)
       await db.valores.put({ chave: 'config', valor: { ...config, custom, ocultas: [...new Set(ocultas)], mats: trocaMats(config.mats, antigo, nome) }, ...marca })
     }
 

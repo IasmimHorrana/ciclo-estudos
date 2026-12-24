@@ -118,6 +118,8 @@ export function calcularDesempenho(e: EntradaDesempenho) {
 
   // matérias: as da lista de escolha primeiro, na ordem dela; depois as outras que aparecem nos dados
   const ordem = todasMaterias(e.config)
+  // ter assuntos (do edital, por exemplo) não basta: sem estudo registrado, só aparecem as matérias cadastradas
+  const comAssuntos = e.assuntos.map((a) => a.materia).filter((m) => ordem.includes(m))
   const mats: string[] = []
   const add = (m: string) => {
     if (m && !mats.includes(m)) mats.push(m)
@@ -127,14 +129,14 @@ export function calcularDesempenho(e: EntradaDesempenho) {
     e.questoes.forEach((q) => q.data >= desde && add(q.materia))
     e.sessoes.forEach((x) => x.data >= desde && add(x.materia))
   } else {
-    e.assuntos.forEach((a) => add(a.materia))
+    comAssuntos.forEach(add)
     e.questoes.forEach((q) => add(q.materia))
     e.sessoes.forEach((x) => add(x.materia))
     e.materiasDaSemana.forEach(add)
   }
   // matérias conhecidas que ficaram de fora da lista (para o botão "Mostrar todas")
   const escondidas = e.soEstudadas
-    ? [...new Set([...e.assuntos.map((a) => a.materia), ...e.questoes.map((q) => q.materia), ...e.sessoes.map((x) => x.materia), ...e.materiasDaSemana])].filter((m) => m && !mats.includes(m)).length
+    ? [...new Set([...comAssuntos, ...e.questoes.map((q) => q.materia), ...e.sessoes.map((x) => x.materia), ...e.materiasDaSemana])].filter((m) => m && !mats.includes(m)).length
     : 0
   const pos = (m: string) => (ordem.indexOf(m) < 0 ? 999 : ordem.indexOf(m))
   mats.sort((a, b) => pos(a) - pos(b))

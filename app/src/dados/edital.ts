@@ -1,4 +1,4 @@
-import { garantirCores, mudarConfig } from '@/dados/ciclo'
+import { carregarCiclo, garantirCores, mudarConfig } from '@/dados/ciclo'
 import { carregarEstudo, type Estudo } from '@/dados/desempenho'
 import type { BancoCiclo } from '@/dados/db'
 import { Preferencias, type Assunto, type MateriaEdital } from '@/dados/esquemas'
@@ -37,13 +37,13 @@ export interface ResultadoImportacao {
  * Grava o edital já conferido na pré-visualização. Não duplica: casa matéria e assunto pelo nome sem acento/caixa.
  * Se a matéria do edital for a mesma de uma que o app já conhece (ciclo, questões), usa o nome do app.
  * Um assunto que já existia (criado em Desempenho, por exemplo) é ligado ao edital em vez de duplicado.
+ * As matérias ficam só na aba Edital: nada entra na lista de matérias do app, que é só o que a pessoa cadastrou.
  * Com `noEdital` falso só cria assuntos (sem aparecerem na aba Edital), como no Pomodoro.
  */
 export async function importarEdital(
   db: BancoCiclo, lidas: MateriaLida[], conhecidas: string[], agora = Date.now(), noEdital = true,
 ): Promise<ResultadoImportacao> {
   const r: ResultadoImportacao = { materiasNovas: 0, assuntosNovos: 0, assuntosQueJaExistiam: 0 }
-  const nomesNovos: string[] = []
   await db.transaction('rw', [db.assuntos, db.materiasEdital], async () => {
     const materias = vivos(await db.materiasEdital.toArray())
     const assuntos = vivos(await db.assuntos.toArray())
@@ -55,7 +55,6 @@ export async function importarEdital(
         const m = novaMateria(nome, ordemMat++, agora)
         await db.materiasEdital.put(m)
         materias.push(m)
-        nomesNovos.push(nome)
         r.materiasNovas++
       }
       const daMateria = assuntos.filter((a) => normalizar(a.materia) === normalizar(nome))
@@ -91,31 +90,54 @@ export async function importarEdital(
       }
     }
   })
-  if (noEdital) await registrarMaterias(db, nomesNovos, agora)
   return r
 }
 
-/** Faz as matérias novas aparecerem nas listas do app (Montar, Questões) e ganharem cor. */
-async function registrarMaterias(db: BancoCiclo, nomes: string[], agora: number): Promise<void> {
-  if (!nomes.length) return
-  await mudarConfig(db, (c) => {
-    const conhecidas = new Set([...MATERIAS_PADRAO, ...c.custom].map(normalizar))
-    return { ...c, custom: [...c.custom, ...nomes.filter((n) => !conhecidas.has(normalizar(n)))] }
-  }, agora)
-  await garantirCores(db, nomes, agora)
+const CHAVE_LIMPEZA = 'limpeza-materias-edital'
+
+/**
+ * Antes, importar o edital punha as matérias dele na lista do app. Uma vez por aparelho, as que vieram do edital e
+ * nunca foram usadas (ciclo, semanas, modelos, notas, questões, tempos, dia do modo Livre) vão para "Tiradas da lista",
+ * de onde dá para trazer de volta. Nada é apagado e o edital não muda. Devolve os nomes tirados.
+ */
+export async function tirarDaListaMateriasDoEdital(db: BancoCiclo): Promise<string[]> {
+  return db.transaction('rw', [db.local, db.valores, db.materiasEdital, db.semanasFechadas, db.modelos, db.notas, db.questoes, db.sessoes], async () => {
+    if (await db.local.get(CHAVE_LIMPEZA)) return []
+    await db.local.put({ chave: CHAVE_LIMPEZA, valor: true })
+    const linha = await db.valores.get('config')
+    if (!linha) return []
+    const { config, semana, fechadas, modelos, preferencias } = await carregarCiclo(db)
+    // inclui as matérias já tiradas do edital: elas também tinham entrado na lista
+    const doEdital = new Set((await db.materiasEdital.toArray()).map((m) => normalizar(m.nome)))
+    const dia = preferencias.diaLivre
+    const usadas = new Set([
+      ...config.mats.map((m) => m.nome),
+      ...(semana?.passos.map((p) => p.materia) ?? []),
+      ...fechadas.flatMap((f) => [...Object.keys(f.porMateria), ...(f.modelo?.mats.map((m) => m.nome) ?? [])]),
+      ...modelos.flatMap((m) => m.config.mats.map((x) => x.nome)),
+      ...[dia?.principal, dia?.secundaria, dia?.extra].filter((m): m is string => !!m),
+      ...vivos(await db.notas.toArray()).map((x) => x.materia),
+      ...vivos(await db.questoes.toArray()).map((x) => x.materia),
+      ...vivos(await db.sessoes.toArray()).map((x) => x.materia),
+    ].map(normalizar))
+    const tirar = config.custom.filter((m) => !config.ocultas.includes(m) && doEdital.has(normalizar(m)) && !usadas.has(normalizar(m)))
+    if (!tirar.length) return []
+    // a hora de edição só avança 1 ms: se a nuvem tiver uma configuração mais nova, de outro aparelho, é ela que vale
+    await db.valores.put({ ...linha, valor: { ...config, ocultas: [...config.ocultas, ...tirar] }, atualizadoEm: linha.atualizadoEm + 1, sujo: 1 })
+    return tirar
+  })
 }
 
+/** Põe uma matéria só na aba Edital (não entra na lista de matérias do app). */
 export async function adicionarMateriaEdital(db: BancoCiclo, nome: string, agora = Date.now()): Promise<'ok' | 'duplicada' | 'vazia'> {
   const n = nome.trim()
   if (!n) return 'vazia'
-  const r = await db.transaction('rw', db.materiasEdital, async () => {
+  return db.transaction('rw', db.materiasEdital, async () => {
     const materias = vivos(await db.materiasEdital.toArray())
     if (materias.some((m) => normalizar(m.nome) === normalizar(n))) return 'duplicada' as const
     await db.materiasEdital.put(novaMateria(n, materias.reduce((mx, m) => Math.max(mx, m.ordem), -1) + 1, agora))
     return 'ok' as const
   })
-  if (r === 'ok') await registrarMaterias(db, [n], agora)
-  return r
 }
 
 export async function incluirAssuntos(db: BancoCiclo, materia: string, nomes: string[], agora = Date.now()): Promise<number> {
@@ -256,6 +278,7 @@ export async function enviarAoCiclo(db: BancoCiclo, p: PedidoCiclo, agora = Date
     return {
       ...c,
       custom: conhecidas.has(normalizar(p.materia)) ? c.custom : [...c.custom, p.materia],
+      ocultas: c.ocultas.filter((m) => normalizar(m) !== normalizar(p.materia)),
       mats: [...c.mats, { nome: p.materia, rep, peso: Math.min(5, Math.max(1, Math.round(p.pesoMateria))) }],
     }
   }, agora)
