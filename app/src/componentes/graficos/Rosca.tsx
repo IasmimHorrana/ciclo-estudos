@@ -1,5 +1,6 @@
-import { corDe, fmtH, type Passo } from '@/dominio/ciclo'
+import { fmtH, type Passo } from '@/dominio/ciclo'
 import { arcoAnel } from '@/dominio/graficos'
+import { corDaMateria } from '@/lib/cores'
 
 interface Fatia {
   nome: string
@@ -62,7 +63,7 @@ export function RoscaCiclo({ passos, cores }: { passos: Passo[]; cores: Record<s
           <path
             key={p.id}
             d={arcoAnel(90, 90, 82, 54, -Math.PI / 2 + i * fatia + gap / 2, -Math.PI / 2 + (i + 1) * fatia - gap / 2)}
-            fill={corDe(cores, p.materia)}
+            fill={corDaMateria(cores, p.materia)}
             opacity={p.feito ? 1 : 0.32}
           >
             <title>{`${p.id}. ${p.materia}${p.feito ? ' ✓' : ''}`}</title>
@@ -71,7 +72,7 @@ export function RoscaCiclo({ passos, cores }: { passos: Passo[]; cores: Record<s
         <text x="90" y="88" textAnchor="middle" fontSize="22" fontWeight="700" fill="var(--foreground)">{`${feitos}/${n}`}</text>
         <text x="90" y="106" textAnchor="middle" fontSize="10" fill="var(--muted-foreground)">passos feitos</text>
       </svg>
-      <Legenda itens={materias.map((m) => ({ nome: m, cor: corDe(cores, m) }))} />
+      <Legenda itens={materias.map((m) => ({ nome: m, cor: corDaMateria(cores, m) }))} />
     </div>
   )
 }
@@ -91,7 +92,7 @@ export function Pizza({ porMateria, cores }: { porMateria: Record<string, number
     <div className="flex flex-wrap items-center justify-center gap-4">
       <svg viewBox="0 0 180 180" width="160" height="160" role="img" aria-label="Horas por matéria">
         {dados.length === 1 ? (
-          <circle cx={C} cy={C} r={R} fill={corDe(cores, dados[0]!.nome)} />
+          <circle cx={C} cy={C} r={R} fill={corDaMateria(cores, dados[0]!.nome)} />
         ) : (
           dados.map((d, i) => {
             const a0 = inicios[i] as number
@@ -102,7 +103,7 @@ export function Pizza({ porMateria, cores }: { porMateria: Record<string, number
             const x1 = C + R * Math.cos(a1)
             const y1 = C + R * Math.sin(a1)
             return (
-              <path key={d.nome} d={`M${C} ${C} L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 ${ang > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`} fill={corDe(cores, d.nome)} stroke="var(--card)" strokeWidth="2">
+              <path key={d.nome} d={`M${C} ${C} L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 ${ang > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`} fill={corDaMateria(cores, d.nome)} stroke="var(--card)" strokeWidth="2">
                 <title>{`${d.nome}: ${fmtH(d.valor)}`}</title>
               </path>
             )
@@ -112,7 +113,7 @@ export function Pizza({ porMateria, cores }: { porMateria: Record<string, number
       <div className="flex min-w-40 flex-1 flex-col gap-1 text-sm">
         {dados.map((d) => (
           <div key={d.nome} className="flex items-center gap-2">
-            <i className="size-2.5 shrink-0 rounded-full" style={{ background: corDe(cores, d.nome) }} />
+            <i className="size-2.5 shrink-0 rounded-full" style={{ background: corDaMateria(cores, d.nome) }} />
             <span className="flex-1 truncate">{d.nome}</span>
             <b>{fmtH(d.valor)}</b>
             <span className="text-xs text-muted-foreground">{Math.round((d.valor / total) * 100)}%</span>

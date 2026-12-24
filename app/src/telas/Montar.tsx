@@ -12,13 +12,14 @@ import { db } from '@/dados/db'
 import { renomearMateria } from '@/dados/materias'
 import { useCiclo, useHojeISO } from '@/dados/useCiclo'
 import {
-  corDe, fmtH, MATERIAS_PADRAO, ordemDoCiclo, passosDe, previaAgenda, previaPassos, round2, soma, temProgresso, todasMaterias, validarGerar,
+  fmtH, MATERIAS_PADRAO, ordemDoCiclo, passosDe, previaAgenda, previaPassos, round2, soma, temProgresso, todasMaterias, validarGerar,
 } from '@/dominio/ciclo'
 import { fmtData, idxDia, NOMES_DIA, NOMES_DIA_LONGO } from '@/dominio/datas'
 import { useUi } from '@/estado/ui'
 import { abrirDialogo } from '@/estado/dialogo'
 import { cn } from '@/lib/utils'
 import { caixa, Sigla, tituloCaixa, Topo } from '@/componentes/visual'
+import { corDaMateria } from '@/lib/cores'
 
 const card = caixa
 const titulo = cn(tituloCaixa, 'mb-2')
@@ -302,7 +303,7 @@ function MontarTela({ ciclo, hojeISO }: { ciclo: Ciclo; hojeISO: string }) {
           {c.mats.length === 0 && <p className={apoio}>Nenhuma matéria no ciclo ainda. Use o seletor abaixo para adicionar.</p>}
           {c.mats.map((m, i) => (
             <div key={m.nome} className="flex items-center gap-2.5 border-b py-2 last:border-b-0">
-              <Sigla materia={m.nome} cor={corDe(cores, m.nome)} />
+              <Sigla materia={m.nome} cor={corDaMateria(cores, m.nome)} />
               <span className="min-w-0 flex-1 truncate text-sm font-semibold" title={m.nome}>{m.nome}</span>
               {livre ? (
                 <span className="flex h-8 items-center overflow-hidden rounded-[10px] border" title="Repetições no ciclo">
@@ -324,7 +325,7 @@ function MontarTela({ ciclo, hojeISO }: { ciclo: Ciclo; hojeISO: string }) {
                 {prev[m.nome] != null ? `≈ ${prev[m.nome]} passo(s) · ${fmtH((prev[m.nome] as number) * c.duracao)}` : ''}
               </span>
               <span className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-foreground/10 min-[1300px]:block">
-                <i className="block h-full rounded-full" style={{ width: `${((prev[m.nome] ?? 0) / maiorRep) * 100}%`, background: corDe(cores, m.nome) }} />
+                <i className="block h-full rounded-full" style={{ width: `${((prev[m.nome] ?? 0) / maiorRep) * 100}%`, background: corDaMateria(cores, m.nome) }} />
               </span>
               <Button size="sm" variant="outline" title="Tirar do ciclo" aria-label={`Tirar ${m.nome} do ciclo`} onClick={() => void mexer((x) => ({ ...x, mats: x.mats.filter((_, k) => k !== i) }))}>
                 ✕
@@ -351,7 +352,7 @@ function MontarTela({ ciclo, hojeISO }: { ciclo: Ciclo; hojeISO: string }) {
             <ol className="m-0 grid max-h-40 list-none grid-cols-[repeat(auto-fill,minmax(4.6rem,1fr))] gap-1.5 overflow-auto p-0">
               {ordem.map((m, i) => (
                 <li key={i} className="flex items-center justify-between gap-1 rounded-lg border px-1.5 py-1">
-                  <Sigla materia={m} cor={corDe(cores, m)} className="h-5 min-w-0 px-1 text-[0.55rem]" />
+                  <Sigla materia={m} cor={corDaMateria(cores, m)} className="h-5 min-w-0 px-1 text-[0.55rem]" />
                   <span className="font-mono text-[0.6rem] text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
                 </li>
               ))}
@@ -391,7 +392,7 @@ function GerenciarMaterias({ fechar }: { fechar: () => void }) {
         {lista.length === 0 && <p className={apoio}>A lista está vazia.</p>}
         {lista.map((m) => (
           <div key={m} className="flex items-center gap-2 border-b py-1 last:border-b-0">
-            <i className="size-2.5 rounded-full" style={{ background: corDe(cores, m) }} />
+            <i className="size-2.5 rounded-full" style={{ background: corDaMateria(cores, m) }} />
             <span className="flex-1 text-sm">{m}</span>
             <Button size="sm" variant="outline" onClick={() => void renomear(m)}>Renomear</Button>
             <Button size="sm" variant="destructive" onClick={() => void mudarConfig(db, (x) => ({ ...x, ocultas: [...x.ocultas, m], mats: x.mats.filter((y) => y.nome !== m) }))}>

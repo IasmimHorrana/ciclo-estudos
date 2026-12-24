@@ -8,11 +8,12 @@ import { db } from '@/dados/db'
 import { enviarAoCiclo, incluirAssuntos, moverAssunto, mudarComSubtopicos, mudarMateriaEdital, tirarMateriaDoEdital } from '@/dados/edital'
 import { renomearMateria } from '@/dados/materias'
 import { useCiclo } from '@/dados/useCiclo'
-import { corDe, fmtH } from '@/dominio/ciclo'
+import { fmtH } from '@/dominio/ciclo'
 import { partirNome, type BlocoEdital, type LinhaEdital, type PosicaoSoltar } from '@/dominio/edital'
 import { COR_PRIORIDADE, NOME_PRIORIDADE, nivelPrioridade } from '@/telas/edital/prioridade'
 import { useEditalUi } from '@/estado/edital'
 import { cn } from '@/lib/utils'
+import { corDaMateria } from '@/lib/cores'
 
 /** Solta o assunto arrastado onde a linha de queda indica e abre o tópico que o recebeu. */
 async function soltarArrastado() {
@@ -57,7 +58,7 @@ export function CartaoMateria({ b, maxPrioridade, recolhida, podeSoltar }: {
   const definir = useEditalUi((s) => s.definir)
   const daqui = arrasto?.materiaId === b.materia.id
   const quedaNoFim = daqui && queda?.alvoId === null
-  const cor = corDe(ciclo?.cores ?? {}, b.materia.nome)
+  const cor = corDaMateria(ciclo?.cores ?? {}, b.materia.nome)
   const mat = ciclo?.config.mats.find((m) => m.nome === b.materia.nome)
   const Seta = recolhida ? ChevronRight : ChevronDown
   const feitas = b.totais.certas + b.totais.erradas

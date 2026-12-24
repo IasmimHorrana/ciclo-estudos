@@ -325,7 +325,7 @@ function Anel({ pct }: { pct: number }) {
       <defs>
         <linearGradient id="anel-edital" x1="0" x2="1" y1="0" y2="1">
           <stop offset="0" stopColor="var(--primary)" />
-          <stop offset="1" stopColor="color-mix(in oklab, var(--primary) 55%, #b04cf5)" />
+          <stop offset="1" stopColor="var(--anel-fim)" />
         </linearGradient>
       </defs>
       <circle cx="40" cy="40" r={r} fill="none" strokeWidth="9" className="stroke-foreground/10" />

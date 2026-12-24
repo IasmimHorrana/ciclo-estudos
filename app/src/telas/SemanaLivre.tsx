@@ -11,7 +11,7 @@ import type { Ciclo } from '@/dados/ciclo'
 import { db } from '@/dados/db'
 import { carregarEstudo } from '@/dados/desempenho'
 import { ajustarMetaDaSemana, definirMetaLivre, definirModo, escolherDia } from '@/dados/livre'
-import { corDe, fmtH, todasMaterias } from '@/dominio/ciclo'
+import { fmtH, todasMaterias } from '@/dominio/ciclo'
 import { fmtData, idxDia, NOMES_DIA, NOMES_DIA_LONGO } from '@/dominio/datas'
 import { diaDe, escolherNoDia, materiasDoDia, resumoLivre, sugerirMaterias, type ModoEstudo, type PapelNoDia } from '@/dominio/livre'
 import { useCronometro } from '@/estado/cronometro'
@@ -20,6 +20,7 @@ import { useConstancia } from '@/dados/useConstancia'
 import { Constancia } from '@/telas/PainelSemana'
 import { RegistroManual } from '@/telas/RegistroManual'
 import { cn } from '@/lib/utils'
+import { corDaMateria } from '@/lib/cores'
 
 const mudo = 'text-xs text-muted-foreground'
 const OUTRA = '__outra'
@@ -161,7 +162,7 @@ export function SemanaLivre({ ciclo, hojeISO }: { ciclo: Ciclo; hojeISO: string 
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    {m ? <Sigla materia={m} cor={corDe(cores, m)} /> : <span className="grid h-6 min-w-10 place-items-center rounded-md bg-card text-muted-foreground">—</span>}
+                    {m ? <Sigla materia={m} cor={corDaMateria(cores, m)} /> : <span className="grid h-6 min-w-10 place-items-center rounded-md bg-card text-muted-foreground">—</span>}
                     <Selecao
                       aria-label={pri ? 'Matéria principal' : 'Matéria secundária'}
                       className="min-w-0 flex-1 bg-card font-semibold"
@@ -183,7 +184,7 @@ export function SemanaLivre({ ciclo, hojeISO }: { ciclo: Ciclo; hojeISO: string 
           {dia.principal && (dia.extra || abrirExtra) && (
             <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-dashed px-3 py-1">
               <span className="text-[0.64rem] font-bold tracking-wider text-muted-foreground uppercase">Extra</span>
-              {dia.extra && <Sigla materia={dia.extra} cor={corDe(cores, dia.extra)} />}
+              {dia.extra && <Sigla materia={dia.extra} cor={corDaMateria(cores, dia.extra)} />}
               <Selecao
                 aria-label="Matéria extra"
                 autoFocus={!dia.extra}
@@ -243,11 +244,11 @@ export function SemanaLivre({ ciclo, hojeISO }: { ciclo: Ciclo; hojeISO: string 
                     <div
                       key={m.materia}
                       className="flex min-w-0 flex-col rounded-lg border-l-3 bg-card px-2 py-1 shadow-[0_1px_2px_rgb(0_0_0/0.06)]"
-                      style={{ borderLeftColor: corDe(cores, m.materia) }}
+                      style={{ borderLeftColor: corDaMateria(cores, m.materia) }}
                       title={`${m.materia} · ${fmtH(m.horas)}`}
                     >
                       <span className="flex items-center justify-between gap-1">
-                        <Sigla materia={m.materia} cor={corDe(cores, m.materia)} className="h-[1.1rem] min-w-0 rounded-[5px] px-1 text-[0.55rem]" />
+                        <Sigla materia={m.materia} cor={corDaMateria(cores, m.materia)} className="h-[1.1rem] min-w-0 rounded-[5px] px-1 text-[0.55rem]" />
                         <b className="font-mono text-[0.7rem] whitespace-nowrap tabular-nums">{fmtH(m.horas)}</b>
                       </span>
                       <span className="truncate text-[0.66rem] text-muted-foreground">{m.materia}</span>

@@ -98,7 +98,7 @@ export function Estudo() {
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,var(--accent),transparent_68%)]">
+      <div className="flex min-h-0 flex-1 flex-col rounded-2xl bg-[radial-gradient(ellipse_at_50%_38%,var(--halo),transparent_68%)]">
         {!ctx ? (
           <p className="m-auto text-sm text-muted-foreground">Carregando…</p>
         ) : !prox ? (
@@ -237,7 +237,7 @@ function CartaoEmEstudo({
           />
         </div>
         <div
-          className="cartao-conteudo w-full max-w-3xl rounded-[22px] border bg-card px-10 py-9 shadow-[0_24px_60px_color-mix(in_oklab,var(--primary)_14%,transparent)] max-[900px]:px-4 max-[900px]:py-6"
+          className="cartao-conteudo w-full max-w-3xl rounded-[22px] border bg-card px-10 py-9 shadow-[0_24px_60px_var(--halo-sombra)] max-[900px]:px-4 max-[900px]:py-6"
           dangerouslySetInnerHTML={{ __html: sanitizarHtml(mostrando ? renderizado.verso.html : renderizado.frente.html) }}
         />
         {digitar && (

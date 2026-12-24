@@ -12,7 +12,7 @@ import { db } from '@/dados/db'
 import type { NotaResumo } from '@/dados/esquemas'
 import { acharPorTitulo, carregarNotas, criarNota, excluirNotaResumo, mudarMateriaNota, renomearNota, salvarTextoNota } from '@/dados/notas'
 import { useCiclo } from '@/dados/useCiclo'
-import { corDe, todasMaterias } from '@/dominio/ciclo'
+import { todasMaterias } from '@/dominio/ciclo'
 import { numerarMarcas } from '@/dominio/marcacao'
 import { domParaFolha, folhaParaMd } from '@/dominio/folha'
 import { mdParaHtml } from '@/dominio/markdown'
@@ -22,6 +22,7 @@ import { CHAVE_SEM_MATERIA, useResumosUi } from '@/estado/resumos'
 import { sanitizarMarkdown } from '@/lib/sanitizar'
 import { cn } from '@/lib/utils'
 import { ImportarTexto } from '@/telas/ImportarTexto'
+import { corDaMateria } from '@/lib/cores'
 
 const card = caixa
 const mudo = 'text-xs text-muted-foreground'
@@ -81,7 +82,7 @@ function ResumosTela({ ciclo, notas }: { ciclo: Ciclo; notas: NotaResumo[] }) {
                     onClick={() => alternarGrupo(chave)}
                   >
                     <span className="w-3 text-xs">{fechado ? '▸' : '▾'}</span>
-                    {g.materia ? <Sigla materia={g.materia} cor={corDe(ciclo.cores, g.materia)} className="h-5 min-w-9 text-[0.55rem]" /> : <i className="size-2.5 shrink-0 rounded-sm bg-muted-foreground" />}
+                    {g.materia ? <Sigla materia={g.materia} cor={corDaMateria(ciclo.cores, g.materia)} className="h-5 min-w-9 text-[0.55rem]" /> : <i className="size-2.5 shrink-0 rounded-sm bg-muted-foreground" />}
                     <span className="min-w-0 flex-1 truncate">{g.materia || 'Sem matéria'}</span>
                     <span className="text-xs font-normal text-muted-foreground">{g.notas.length}</span>
                   </button>
